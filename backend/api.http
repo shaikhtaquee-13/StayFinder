@@ -1,0 +1,255 @@
+
+@base = http://localhost:8080/api
+
+### ==========================================
+### 1. HOTEL APIs
+### ==========================================
+
+### 1.1 Get all hotels
+GET {{base}}/hotels
+
+
+### 1.2 Search Mumbai hotels with dates
+GET {{base}}/hotels?city=mumbai&checkIn=2026-12-10&checkOut=2026-12-13
+
+
+### 1.3 Get hotel details and availability
+GET {{base}}/hotels/6?checkIn=2026-12-10&checkOut=2026-12-12
+
+
+### 1.4 Get available cities
+GET {{base}}/cities
+
+
+### ==========================================
+### 2. BOOKING APIs
+### ==========================================
+
+### 2.1 Create booking - Pine Ridge Cottage
+# @name sampleBooking
+POST {{base}}/bookings
+Content-Type: application/json
+
+{
+  "hotelId": 6,
+  "checkIn": "2026-12-10",
+  "checkOut": "2026-12-12",
+  "guestName": "Taquee",
+  "guestEmail": "taquee@example.com"
+}
+
+
+### 2.2 Retrieve existing booking
+# @name sampleBookingLookup
+POST {{base}}/bookings/lookup
+Content-Type: application/json
+
+{
+  "reference": "{{sampleBooking.response.body.$.bookingReference}}",
+  "email": "taquee@example.com"
+}
+
+
+### 2.3 Cancel existing booking
+# @name sampleBookingCancel
+POST {{base}}/bookings/cancel
+Content-Type: application/json
+
+{
+  "reference": "{{sampleBooking.response.body.$.bookingReference}}",
+  "email": "taquee@example.com"
+}
+
+
+### ==========================================
+### 3. AVAILABILITY RESTORATION
+### ==========================================
+
+### 3.1 Check availability after cancellation
+GET {{base}}/hotels/6?checkIn=2026-12-10&checkOut=2026-12-12
+
+
+### ==========================================
+### 4. VALIDATION TESTS
+### ==========================================
+
+### 4.1 Check-in date in the past - Expected 400
+GET {{base}}/hotels/1?checkIn=2020-01-01&checkOut=2020-01-03
+
+
+### 4.2 Check-out before check-in - Expected 400
+GET {{base}}/hotels/1?checkIn=2026-12-12&checkOut=2026-12-10
+
+
+### 4.3 Blank guest name and invalid email - Expected 400
+POST {{base}}/bookings
+Content-Type: application/json
+
+{
+  "hotelId": 1,
+  "checkIn": "2026-12-10",
+  "checkOut": "2026-12-12",
+  "guestName": "",
+  "guestEmail": "not-an-email"
+}
+
+
+### ==========================================
+### 5. ROOM CAPACITY TEST
+### ==========================================
+
+### 5.1 First booking - Expected 201
+# @name guestOne
+POST {{base}}/bookings
+Content-Type: application/json
+
+{
+  "hotelId": 6,
+  "checkIn": "2026-12-10",
+  "checkOut": "2026-12-12",
+  "guestName": "Guest One",
+  "guestEmail": "guest1@example.com"
+}
+
+
+### 5.2 Second booking - Expected 201
+# @name guestTwo
+POST {{base}}/bookings
+Content-Type: application/json
+
+{
+  "hotelId": 6,
+  "checkIn": "2026-12-10",
+  "checkOut": "2026-12-12",
+  "guestName": "Guest Two",
+  "guestEmail": "guest2@example.com"
+}
+
+
+### 5.3 Third booking - Expected 409 ROOM_UNAVAILABLE
+POST {{base}}/bookings
+Content-Type: application/json
+
+{
+  "hotelId": 6,
+  "checkIn": "2026-12-10",
+  "checkOut": "2026-12-12",
+  "guestName": "Guest Three",
+  "guestEmail": "guest3@example.com"
+}
+
+
+### 5.4 Lookup Guest One's booking
+# @name guestOneLookup
+POST {{base}}/bookings/lookup
+Content-Type: application/json
+
+{
+  "reference": "{{guestOne.response.body.$.bookingReference}}",
+  "email": "guest1@example.com"
+}
+
+
+### 5.5 Lookup Guest Two's booking
+# @name guestTwoLookup
+POST {{base}}/bookings/lookup
+Content-Type: application/json
+
+{
+  "reference": "{{guestTwo.response.body.$.bookingReference}}",
+  "email": "guest2@example.com"
+}
+
+
+### 5.6 Cancel Guest Two's booking
+# @name guestTwoCancel
+POST {{base}}/bookings/cancel
+Content-Type: application/json
+
+{
+  "reference": "{{guestTwo.response.body.$.bookingReference}}",
+  "email": "guest2@example.com"
+}
+
+
+### 5.7 Check availability after cancellation
+GET {{base}}/hotels/6?checkIn=2026-12-10&checkOut=2026-12-12
+
+
+### 5.8 Try cancelling an already cancelled booking
+POST {{base}}/bookings/cancel
+Content-Type: application/json
+
+{
+  "reference": "{{guestTwo.response.body.$.bookingReference}}",
+  "email": "guest2@example.com"
+}
+
+
+### ==========================================
+### 6. ADDITIONAL VALIDATION TESTS
+### ==========================================
+
+### 6.1 Test past check-in date
+POST {{base}}/bookings
+Content-Type: application/json
+
+{
+  "hotelId": 6,
+  "checkIn": "2020-01-01",
+  "checkOut": "2020-01-03",
+  "guestName": "Test Guest",
+  "guestEmail": "test@example.com"
+}
+
+
+### 6.2 Test checkout before check-in
+POST {{base}}/bookings
+Content-Type: application/json
+
+{
+  "hotelId": 6,
+  "checkIn": "2026-12-12",
+  "checkOut": "2026-12-10",
+  "guestName": "Test Guest",
+  "guestEmail": "test@example.com"
+}
+
+
+### 6.3 Test invalid guest details
+POST {{base}}/bookings
+Content-Type: application/json
+
+{
+  "hotelId": 6,
+  "checkIn": "2026-12-10",
+  "checkOut": "2026-12-12",
+  "guestName": "",
+  "guestEmail": "invalid-email"
+}
+
+
+### 6.4 Test stay longer than 30 nights
+POST {{base}}/bookings
+Content-Type: application/json
+
+{
+  "hotelId": 6,
+  "checkIn": "2026-12-10",
+  "checkOut": "2027-01-15",
+  "guestName": "Test Guest",
+  "guestEmail": "test@example.com"
+}
+
+
+### 6.5 Test booking beyond 365 days
+POST {{base}}/bookings
+Content-Type: application/json
+
+{
+  "hotelId": 6,
+  "checkIn": "2028-01-10",
+  "checkOut": "2028-01-12",
+  "guestName": "Test Guest",
+  "guestEmail": "test@example.com"
+}

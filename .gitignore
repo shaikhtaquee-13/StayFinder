@@ -1,0 +1,12 @@
+# Secrets / local config
+.env
+*.local.properties
+application-local.properties
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
