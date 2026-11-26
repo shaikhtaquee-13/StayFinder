@@ -27,6 +27,11 @@ public interface RoomInventoryRepository extends JpaRepository<RoomInventory, Lo
                                              @Param("checkIn") LocalDate checkIn,
                                              @Param("checkOut") LocalDate checkOut);
 
+    /** Per-night inventory for one room type between two dates (inclusive). */
+    List<RoomInventory> findByRoomTypeIdAndStayDateBetweenOrderByStayDateAsc(Long roomTypeId,
+                                                                             LocalDate from,
+                                                                             LocalDate to);
+
     /**
      * Atomically takes one room for every night in [checkIn, checkOut) that still has a free room.
      * Returns the number of nights updated: if it is less than the number of nights, at least one

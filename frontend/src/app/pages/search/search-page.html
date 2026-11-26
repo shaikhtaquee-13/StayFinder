@@ -1,0 +1,142 @@
+<section class="hero">
+  <div class="container hero__content">
+    <h1 class="hero__title">Where to next?</h1>
+    <p class="hero__lead">Harbour views in Mumbai, palms in Goa, a haveli in Jaipur or a cottage in Manali. Pick your dates to see live availability and the exact price.</p>
+  </div>
+  <svg class="hero__skyline" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="#27335A">
+      <!-- Gateway of India -->
+      <path d="M60 120V62h8V44h10v18h50V44h10v18h8v58h-30V92a13 13 0 0 0-26 0v28z" />
+      <!-- palms -->
+      <path d="M232 120c-2-26 2-46 14-64l4 2c-10 18-13 36-12 62z" />
+      <ellipse cx="248" cy="56" rx="26" ry="6" transform="rotate(-18 248 56)" />
+      <ellipse cx="262" cy="60" rx="24" ry="5" transform="rotate(28 262 60)" />
+      <path d="M300 120c0-20 4-34 12-46l4 2c-7 12-10 26-10 44z" />
+      <ellipse cx="314" cy="74" rx="20" ry="5" transform="rotate(-20 314 74)" />
+      <ellipse cx="324" cy="78" rx="18" ry="4" transform="rotate(30 324 78)" />
+      <!-- palace -->
+      <path d="M420 120V78h18V60h16V44h28v16h16v18h18v42z" />
+      <path d="M468 44c0-8 4-14 10-18 6 4 10 10 10 18z" transform="translate(-10 0)" />
+      <!-- towers -->
+      <rect x="640" y="40" width="34" height="80" />
+      <rect x="682" y="62" width="44" height="58" />
+      <rect x="734" y="50" width="28" height="70" />
+      <ellipse cx="620" cy="96" rx="30" ry="16" />
+      <ellipse cx="790" cy="94" rx="34" ry="17" />
+      <rect x="616" y="100" width="6" height="20" />
+      <rect x="786" y="100" width="6" height="20" />
+      <!-- mountains + pines -->
+      <path d="M880 120l90-82 50 46 40-34 90 70z" />
+      <path d="M1110 120l14-34 14 34zM1140 120l10-26 10 26z" />
+    </g>
+    <rect y="116" width="1200" height="4" fill="#27335A" />
+  </svg>
+</section>
+
+<div class="container">
+  <form class="search-form" [formGroup]="form" (ngSubmit)="search()" novalidate>
+    <label class="field">
+      <span>Location</span>
+      <select formControlName="city">
+        <option value="">All cities</option>
+        @for (city of cities(); track city) {
+          <option [value]="city">{{ city }}</option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      <span>Check-in</span>
+      <input type="date" formControlName="checkIn" [min]="today" />
+    </label>
+    <label class="field">
+      <span>Check-out</span>
+      <input type="date" formControlName="checkOut" [min]="minCheckOut()" />
+    </label>
+    <div class="search-form__actions">
+      <button type="submit" class="btn btn--primary">Search hotels</button>
+      @if (searchedCity() || searchedDates()) {
+        <button type="button" class="btn btn--quiet" (click)="clear()">Clear</button>
+      }
+    </div>
+    @if (datesError) {
+      <p class="field-error search-form__error" role="alert">{{ datesError }}</p>
+    }
+  </form>
+
+  @if (loading()) {
+    <p class="muted">Loading hotels…</p>
+  } @else if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  } @else {
+    <div class="results-heading">
+      <h2>
+        {{ hotels().length }} {{ hotels().length === 1 ? 'hotel' : 'hotels' }}{{ searchedCity() ? ' in ' + searchedCity() : '' }}
+      </h2>
+      @if (searchedDates(); as d) {
+        <p class="muted">{{ d.checkIn | date: 'EEE d MMM' }} to {{ d.checkOut | date: 'EEE d MMM y' }}</p>
+      } @else {
+        <p class="muted">Add dates to see which hotels have rooms and what your stay costs.</p>
+      }
+    </div>
+
+    @if (hotels().length === 0) {
+      <div class="empty">
+        <p>No hotels in “{{ searchedCity() }}” yet.</p>
+        <button type="button" class="btn" (click)="clear()">Show all hotels</button>
+      </div>
+    }
+
+    <div class="hotel-grid">
+      @for (hotel of hotels(); track hotel.id) {
+        @let a = hotel.availability;
+        <article class="hotel-card" [class.hotel-card--sold-out]="a && !a.available">
+          <a class="hotel-card__art" [routerLink]="['/hotels', hotel.id]" [queryParams]="searchedDates() ?? {}"
+             tabindex="-1" aria-hidden="true">
+            <app-destination-art [theme]="themeOf(hotel)" />
+            <span class="hotel-card__city">{{ hotel.city }}</span>
+            @if (a && !a.available) {
+              <span class="hotel-card__flag">Sold out for your dates</span>
+            } @else if (a && a.availableRooms <= 2) {
+              <span class="hotel-card__flag hotel-card__flag--few">Only {{ a.availableRooms }} left</span>
+            }
+          </a>
+
+          <div class="hotel-card__body">
+            <h3>
+              <a [routerLink]="['/hotels', hotel.id]" [queryParams]="searchedDates() ?? {}">{{ hotel.name }}</a>
+            </h3>
+            <p class="hotel-card__address">{{ hotel.address }}</p>
+            <p class="hotel-card__description">{{ hotel.description }}</p>
+            <ul class="amenities">
+              @for (amenity of hotel.amenities.slice(0, 3); track amenity) {
+                <li>{{ amenity }}</li>
+              }
+              @if (hotel.amenities.length > 3) {
+                <li class="amenities__more">+{{ hotel.amenities.length - 3 }} more</li>
+              }
+            </ul>
+          </div>
+
+          <div class="hotel-card__footer">
+            @if (a && a.available) {
+              <div>
+                <p class="hotel-card__total">{{ a.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}</p>
+                <p class="small muted">for {{ a.nights }} {{ a.nights === 1 ? 'night' : 'nights' }}, {{ hotel.pricePerNight | currency: 'INR' : 'symbol' : '1.0-0' }} each</p>
+              </div>
+              <a class="btn btn--primary" [routerLink]="['/hotels', hotel.id]" [queryParams]="searchedDates() ?? {}">Book</a>
+            } @else if (a) {
+              <p class="small">See nearby dates or similar hotels.</p>
+              <a class="btn" [routerLink]="['/hotels', hotel.id]" [queryParams]="searchedDates() ?? {}">Find other dates</a>
+            } @else {
+              <div>
+                <p class="hotel-card__total">{{ hotel.pricePerNight | currency: 'INR' : 'symbol' : '1.0-0' }}</p>
+                <p class="small muted">per night</p>
+              </div>
+              <a class="btn" [routerLink]="['/hotels', hotel.id]">View hotel</a>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>

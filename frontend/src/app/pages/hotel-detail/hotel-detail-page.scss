@@ -1,0 +1,190 @@
+.banner {
+  aspect-ratio: 12 / 5;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 2.5rem;
+  align-items: start;
+  margin-top: 0.5rem;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.info {
+  min-width: 0;
+
+  &__city {
+    margin: 0;
+    font-weight: 600;
+    color: var(--peacock);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2rem, 4vw, 2.7rem);
+    line-height: 1.15;
+    margin: 0.1rem 0 0.25rem;
+  }
+
+  &__address {
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+  }
+
+  &__description {
+    max-width: 38rem;
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+
+  h2 {
+    font-size: 1.15rem;
+    margin: 2rem 0 0.75rem;
+  }
+}
+
+.room {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+
+  p {
+    margin: 0.15rem 0 0;
+  }
+
+  &__price {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+}
+
+.booking-panel {
+  position: sticky;
+  top: 1.25rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border-radius: 18px;
+  border-top: 6px solid var(--marigold);
+  box-shadow: 0 10px 30px rgb(28 37 65 / 0.12);
+
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.3rem;
+  }
+}
+
+.dates-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+
+  .field {
+    margin-bottom: 0;
+  }
+
+  .btn {
+    grid-column: 1 / -1;
+  }
+}
+
+.quote {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--paper);
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.35rem;
+
+    &--total {
+      margin: 0.5rem 0 0;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--line);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+  }
+
+  &__rooms {
+    margin: 0.6rem 0 0;
+    font-size: 0.9rem;
+    color: var(--peacock);
+    font-weight: 600;
+
+    &--few {
+      color: var(--rani);
+    }
+  }
+}
+
+.sold-out {
+  margin-top: 1.25rem;
+
+  &__title {
+    margin: 0 0 1rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    background: var(--rani-soft);
+    color: var(--rani);
+    font-weight: 700;
+  }
+
+  h3 {
+    font-size: 1rem;
+    margin: 1rem 0 0.5rem;
+  }
+}
+
+.suggestions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.suggestion {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--peacock);
+    background: var(--peacock-soft);
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__price {
+    font-weight: 700;
+  }
+}

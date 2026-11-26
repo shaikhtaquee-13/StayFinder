@@ -1,0 +1,20 @@
+<div class="container narrow page">
+  @if (booking; as b) {
+    <h1 class="page-title">You're booked, {{ b.guestName.split(' ')[0] }}</h1>
+    <p class="page-lead">Keep your booking reference. You'll need it with your email to view or cancel this stay.</p>
+
+    <app-booking-summary [booking]="b" />
+
+    <div class="actions">
+      <button type="button" class="btn" (click)="copyReference()">
+        {{ copied() ? 'Reference copied' : 'Copy reference' }}
+      </button>
+      <a class="btn" routerLink="/bookings/manage" [queryParams]="{ reference: b.bookingReference }">Manage this booking</a>
+      <a class="btn btn--primary" routerLink="/">Find another stay</a>
+    </div>
+  } @else {
+    <h1 class="page-title">No booking to show</h1>
+    <p class="page-lead">If you have already booked, you can find it with your reference and email address.</p>
+    <a class="btn btn--primary" routerLink="/bookings/manage">Find my booking</a>
+  }
+</div>

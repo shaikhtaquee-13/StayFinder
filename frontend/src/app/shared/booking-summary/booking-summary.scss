@@ -1,0 +1,171 @@
+.ticket {
+  --notch: 14px;
+  display: grid;
+  grid-template-columns: 1fr 230px;
+  margin-bottom: 1.25rem;
+  filter: drop-shadow(0 6px 18px rgb(28 37 65 / 0.12));
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+
+  &__main {
+    min-width: 0;
+    background:
+      radial-gradient(circle at 100% 0, transparent var(--notch), var(--surface) calc(var(--notch) + 0.5px)) top right / 100% 51% no-repeat,
+      radial-gradient(circle at 100% 100%, transparent var(--notch), var(--surface) calc(var(--notch) + 0.5px)) bottom right / 100% 51% no-repeat;
+    border-radius: 18px 0 0 18px;
+    padding: 1.5rem 1.75rem;
+
+    @media (max-width: 640px) {
+      background: var(--surface);
+      border-radius: 18px 18px 0 0;
+    }
+  }
+
+  /* The stub: perforated left edge with two half-circle notches. */
+  &__stub {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 1.5rem;
+    background:
+      radial-gradient(circle at 0 0, transparent var(--notch), var(--ink) calc(var(--notch) + 0.5px)) top left / 100% 51% no-repeat,
+      radial-gradient(circle at 0 100%, transparent var(--notch), var(--ink) calc(var(--notch) + 0.5px)) bottom left / 100% 51% no-repeat;
+    border-radius: 0 18px 18px 0;
+    color: #fff;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: calc(var(--notch) + 6px);
+      bottom: calc(var(--notch) + 6px);
+      border-left: 2px dashed rgb(255 255 255 / 0.3);
+    }
+
+    @media (max-width: 640px) {
+      background: var(--ink);
+      border-radius: 0 0 18px 18px;
+
+      &::before {
+        display: none;
+      }
+    }
+  }
+
+  &__hotel {
+    font-size: 1.45rem;
+    margin: 0;
+  }
+
+  &__place {
+    color: var(--text-muted);
+    margin: 0.2rem 0 1.25rem;
+  }
+
+  &__label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  &__stub &__label {
+    color: rgb(255 255 255 / 0.65);
+  }
+
+  &__dates {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+
+    strong {
+      display: block;
+      font-size: 1.15rem;
+    }
+  }
+
+  &__year {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  &__nights {
+    flex: 1;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+
+    span {
+      padding: 0.1rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+    }
+  }
+
+  &__facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1rem 0 0;
+
+    dt {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    dd {
+      margin: 0.15rem 0 0;
+    }
+  }
+
+  &__total {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  &__reference {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    color: var(--marigold);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  &__status {
+    align-self: flex-start;
+    margin-top: 0.4rem;
+    padding: 0.15rem 0.7rem;
+    border-radius: 999px;
+    background: var(--peacock);
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    &--cancelled {
+      background: var(--rani);
+    }
+  }
+
+  &__cancelled-on {
+    font-size: 0.85rem;
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  &--cancelled {
+    .ticket__main {
+      opacity: 0.75;
+    }
+
+    .ticket__reference {
+      color: rgb(255 255 255 / 0.8);
+      text-decoration: line-through;
+    }
+  }
+}

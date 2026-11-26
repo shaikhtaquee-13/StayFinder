@@ -1,0 +1,48 @@
+@let b = booking();
+<article class="ticket" [class.ticket--cancelled]="b.status === 'CANCELLED'">
+  <div class="ticket__main">
+    <h2 class="ticket__hotel">{{ b.hotelName }}</h2>
+    <p class="ticket__place">{{ b.roomTypeName }}, {{ b.hotelCity }}</p>
+
+    <div class="ticket__dates">
+      <div>
+        <span class="ticket__label">Check-in</span>
+        <strong>{{ b.checkIn | date: 'EEE d MMM' }}</strong>
+        <span class="ticket__year">{{ b.checkIn | date: 'y' }}</span>
+      </div>
+      <span class="ticket__nights"><span>{{ b.nights }} {{ b.nights === 1 ? 'night' : 'nights' }}</span></span>
+      <div>
+        <span class="ticket__label">Check-out</span>
+        <strong>{{ b.checkOut | date: 'EEE d MMM' }}</strong>
+        <span class="ticket__year">{{ b.checkOut | date: 'y' }}</span>
+      </div>
+    </div>
+
+    <dl class="ticket__facts">
+      <div>
+        <dt>Guest</dt>
+        <dd>{{ b.guestName }}<br /><span class="muted">{{ b.guestEmail }}</span></dd>
+      </div>
+      <div>
+        <dt>Total paid at hotel</dt>
+        <dd>
+          <span class="ticket__total">{{ b.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}</span><br />
+          <span class="muted">{{ b.pricePerNight | currency: 'INR' : 'symbol' : '1.0-0' }} per night</span>
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="ticket__stub">
+    <span class="ticket__label">Booking reference</span>
+    <span class="ticket__reference">{{ b.bookingReference }}</span>
+    @if (b.status === 'CONFIRMED') {
+      <span class="ticket__status">Confirmed</span>
+    } @else {
+      <span class="ticket__status ticket__status--cancelled">Cancelled</span>
+      @if (b.cancelledAt) {
+        <span class="ticket__cancelled-on">on {{ b.cancelledAt | date: 'd MMM y' }}</span>
+      }
+    }
+  </div>
+</article>

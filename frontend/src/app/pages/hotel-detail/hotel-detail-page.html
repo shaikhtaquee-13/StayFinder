@@ -1,0 +1,162 @@
+<div class="container">
+  <a routerLink="/" class="back-link">Back to all hotels</a>
+
+  @if (loading() && !hotel()) {
+    <p class="muted">Loading hotel…</p>
+  } @else if (loadError()) {
+    <div class="alert alert--error" role="alert">{{ loadError() }}</div>
+  } @else if (hotel(); as h) {
+    <div class="detail-layout">
+      <section class="info">
+        <div class="banner">
+          <app-destination-art [theme]="theme()" anchor="bottom" />
+        </div>
+        <p class="info__city">{{ h.city }}</p>
+        <h1>{{ h.name }}</h1>
+        <p class="info__address">{{ h.address }}</p>
+        <p class="info__description">{{ h.description }}</p>
+
+        <h2>What's included</h2>
+        <ul class="amenities amenities--large">
+          @for (amenity of h.amenities; track amenity) {
+            <li>{{ amenity }}</li>
+          }
+        </ul>
+
+        <h2>Your room</h2>
+        <div class="room">
+          <div>
+            <strong>{{ h.roomTypeName }}</strong>
+            <p class="muted small">{{ h.totalRooms }} rooms of this type</p>
+          </div>
+          <p class="room__price">
+            {{ h.pricePerNight | currency: 'INR' : 'symbol' : '1.0-0' }}<span class="muted small"> per night</span>
+          </p>
+        </div>
+      </section>
+
+      <aside class="booking-panel" aria-label="Book a room">
+        <h2>Book a room</h2>
+
+        <form [formGroup]="datesForm" (ngSubmit)="checkAvailability()" class="dates-form" novalidate>
+          <label class="field">
+            <span>Check-in</span>
+            <input type="date" formControlName="checkIn" [min]="today" />
+          </label>
+          <label class="field">
+            <span>Check-out</span>
+            <input type="date" formControlName="checkOut" [min]="minCheckOut()" />
+          </label>
+          <button type="submit" class="btn btn--block">Check availability</button>
+        </form>
+        @if (datesFormError) {
+          <p class="field-error" role="alert">{{ datesFormError }}</p>
+        }
+        @if (datesError()) {
+          <div class="alert alert--error" role="alert">{{ datesError() }}</div>
+        }
+
+        @if (availability(); as a) {
+          @if (a.available) {
+            <div class="quote">
+              <div class="quote__row">
+                <span>{{ a.pricePerNight | currency: 'INR' : 'symbol' : '1.0-0' }} × {{ a.nights }} {{ a.nights === 1 ? 'night' : 'nights' }}</span>
+                <span>{{ a.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+              </div>
+              <div class="quote__row quote__row--total">
+                <span>Total</span>
+                <span>{{ a.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+              </div>
+              <p class="quote__rooms" [class.quote__rooms--few]="a.availableRooms <= 2">
+                {{ a.availableRooms }} {{ a.availableRooms === 1 ? 'room' : 'rooms' }} left for {{ a.checkIn | date: 'd MMM' }} to {{ a.checkOut | date: 'd MMM' }}
+              </p>
+            </div>
+
+            <form [formGroup]="guestForm" (ngSubmit)="book()" novalidate>
+              <label class="field">
+                <span>Full name</span>
+                <input type="text" formControlName="guestName" autocomplete="name" />
+                @if (fieldError('guestName'); as msg) {
+                  <small class="field-error">{{ msg }}</small>
+                }
+              </label>
+              <label class="field">
+                <span>Email</span>
+                <input type="email" formControlName="guestEmail" autocomplete="email" />
+                @if (fieldError('guestEmail'); as msg) {
+                  <small class="field-error">{{ msg }}</small>
+                }
+              </label>
+
+              @if (bookingError()) {
+                <div class="alert alert--error" role="alert">{{ bookingError() }}</div>
+              }
+
+              <button type="submit" class="btn btn--primary btn--block btn--large" [disabled]="submitting()">
+                @if (submitting()) {
+                  Booking your room…
+                } @else {
+                  Confirm booking for {{ a.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}
+                }
+              </button>
+              <p class="small muted center">Pay at the hotel. Free cancellation until your check-in day.</p>
+            </form>
+          } @else {
+            <!-- Surprise feature: a sold-out stay is never a dead end -->
+            <div class="sold-out">
+              @if (bookingError()) {
+                <div class="alert alert--error" role="alert">{{ bookingError() }}</div>
+              }
+              <p class="sold-out__title">Fully booked for {{ a.checkIn | date: 'd MMM' }} to {{ a.checkOut | date: 'd MMM' }}</p>
+
+              @if (alternatives(); as alt) {
+                @if (alt.otherDates.length > 0) {
+                  <h3>Same hotel, nearby dates</h3>
+                  <ul class="suggestions">
+                    @for (s of alt.otherDates; track s.checkIn) {
+                      <li>
+                        <button type="button" class="suggestion" (click)="chooseDates(s)">
+                          <span class="suggestion__main">
+                            <strong>{{ s.checkIn | date: 'EEE d MMM' }} to {{ s.checkOut | date: 'EEE d MMM' }}</strong>
+                            <span class="muted small">{{ describeOffset(s.offsetDays) }}, {{ s.availableRooms }} left</span>
+                          </span>
+                          <span class="suggestion__price">{{ s.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+
+                @if (alt.otherHotels.length > 0) {
+                  <h3>Your dates, another hotel in {{ h.city }}</h3>
+                  <ul class="suggestions">
+                    @for (o of alt.otherHotels; track o.id) {
+                      <li>
+                        <a class="suggestion" [routerLink]="['/hotels', o.id]"
+                           [queryParams]="{ checkIn: a.checkIn, checkOut: a.checkOut }">
+                          <span class="suggestion__main">
+                            <strong>{{ o.name }}</strong>
+                            <span class="muted small">{{ o.availability?.availableRooms }} left</span>
+                          </span>
+                          <span class="suggestion__price">{{ o.availability?.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+                        </a>
+                      </li>
+                    }
+                  </ul>
+                }
+
+                @if (alt.otherDates.length === 0 && alt.otherHotels.length === 0) {
+                  <p class="small muted">Nothing nearby is free either. Try dates in a different week.</p>
+                }
+              } @else {
+                <p class="small muted">Looking for nearby dates…</p>
+              }
+            </div>
+          }
+        } @else if (!datesError()) {
+          <p class="small muted">Choose your dates to see if a room is free and what your stay costs.</p>
+        }
+      </aside>
+    </div>
+  }
+</div>

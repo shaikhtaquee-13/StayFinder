@@ -44,6 +44,16 @@ public class StayValidator {
         return new Stay(checkIn, checkOut, (int) nights);
     }
 
+    /** Same rules as validate(), but returns false instead of throwing (used to filter suggestions). */
+    public boolean isBookable(LocalDate checkIn, LocalDate checkOut) {
+        LocalDate today = today();
+        return checkIn != null && checkOut != null
+                && !checkIn.isBefore(today)
+                && checkOut.isAfter(checkIn)
+                && ChronoUnit.DAYS.between(checkIn, checkOut) <= MAX_NIGHTS
+                && !checkOut.isAfter(today.plusDays(BOOKING_WINDOW_DAYS));
+    }
+
     public LocalDate today() {
         return LocalDate.now(clock);
     }

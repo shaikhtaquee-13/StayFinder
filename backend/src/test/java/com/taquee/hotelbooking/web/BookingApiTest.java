@@ -83,6 +83,25 @@ class BookingApiTest {
     }
 
     @Test
+    void soldOutStaySuggestsNearestFreeDates() throws Exception {
+        // Inventory exists for nights 0-4 only; book nights 0-1 so the requested stay is sold out.
+        Long hotelId = testData.createHotel(1, new BigDecimal("1000.00"), night(0), 5);
+        mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
+                        .content(bookingJson(hotelId, night(0), night(2), "Test Guest", "guest@example.com")))
+                .andExpect(status().isCreated());
+
+        // -1 has no inventory, +1 overlaps night 1, so the closest free 2-night stay starts at night 2.
+        mockMvc.perform(get("/api/hotels/{id}/alternatives", hotelId)
+                        .param("checkIn", night(0).toString())
+                        .param("checkOut", night(2).toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nights").value(2))
+                .andExpect(jsonPath("$.otherDates[0].offsetDays").value(2))
+                .andExpect(jsonPath("$.otherDates[0].checkIn").value(night(2).toString()))
+                .andExpect(jsonPath("$.otherDates[0].totalAmount").value(2000.00));
+    }
+
+    @Test
     void unknownBookingReturns404() throws Exception {
         mockMvc.perform(post("/api/bookings/lookup")
                         .contentType(MediaType.APPLICATION_JSON)

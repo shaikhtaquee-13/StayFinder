@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.taquee.hotelbooking.dto.AlternativesResponse;
 import com.taquee.hotelbooking.dto.HotelResponse;
 import com.taquee.hotelbooking.service.HotelService;
 
@@ -39,6 +40,15 @@ public class HotelController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkIn,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkOut) {
         return hotelService.getHotel(id, checkIn, checkOut);
+    }
+
+    /** GET /api/hotels/6/alternatives?checkIn=...&checkOut=... - suggestions when those dates are sold out. */
+    @GetMapping("/hotels/{id}/alternatives")
+    public AlternativesResponse getAlternatives(
+            @PathVariable Long id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkIn,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkOut) {
+        return hotelService.findAlternatives(id, checkIn, checkOut);
     }
 
     /** GET /api/cities - for the location dropdown. */
